@@ -26,17 +26,22 @@ jobs:
         export PATH=$PATH:~/.local/bin
         buildozer init
         
+        # Основные настройки
         sed -i 's/^title = .*/title = USA/' buildozer.spec
         sed -i 's/^package.name = .*/package.name = usa/' buildozer.spec
-        sed -i 's/^requirements = .*/requirements = python3, kivy, plyer, pyTelegramBotAPI, pyjnius/' buildozer.spec
+        sed -i 's/^requirements = .*/requirements = python3, kivy, plyer, pyTelegramBotAPI/' buildozer.spec
+        sed -i 's/^android.permissions = .*/android.permissions = INTERNET, WRITE_EXTERNAL_STORAGE, READ_EXTERNAL_STORAGE/' buildozer.spec
         
-        # Добавляем разрешения для записи экрана и чтения памяти
-        sed -i 's/^android.permissions = .*/android.permissions = INTERNET, WRITE_EXTERNAL_STORAGE, READ_EXTERNAL_STORAGE, FOREGROUND_SERVICE/' buildozer.spec
+        # ПРИНУДИТЕЛЬНОЕ УКАЗАНИЕ ВЕРСИЙ (исправляет ошибку с Build Tools 38)
+        sed -i '/android.api/d' buildozer.spec
+        sed -i '/android.minapi/d' buildozer.spec
+        sed -i '/android.ndk/d' buildozer.spec
+        echo "android.api = 31" >> buildozer.spec
+        echo "android.minapi = 21" >> buildozer.spec
+        echo "android.ndk = 25b" >> buildozer.spec
+        echo "android.accept_sdk_license = True" >> buildozer.spec
         
-        sed -i 's/^#android.api = .*/android.api = 31/' buildozer.spec
-        sed -i 's/^android.minapi = .*/android.minapi = 21/' buildozer.spec
-        sed -i 's/^#android.ndk = .*/android.ndk = 25b/' buildozer.spec
-        
+        # Запуск сборки
         buildozer -v android debug
         
     - name: Upload APK
